@@ -2,9 +2,10 @@ import os
 import smtplib
 from email.message import EmailMessage
 
+from app.core.database import ENV_PATH
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(ENV_PATH)
 
 
 class EmailEnvioError(RuntimeError):

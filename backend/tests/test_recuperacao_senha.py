@@ -19,7 +19,7 @@ def limpar_rate_limit():
 def simular_envio_email(monkeypatch):
     envio = Mock()
     monkeypatch.setattr(
-        "app.main.enviar_codigo_recuperacao",
+        "app.routers.auth.enviar_codigo_recuperacao",
         envio,
     )
     return envio

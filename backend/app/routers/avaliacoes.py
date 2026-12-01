@@ -1,4 +1,5 @@
 """Registros de avaliações clínicas. Sem endpoints de alteração ou exclusão."""
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -22,7 +23,10 @@ router = APIRouter(prefix="/api", tags=["Avaliações clínicas"])
 def _paciente_da_clinica(db: Session, paciente_id: int, usuario: UsuarioModel):
     paciente = (
         db.query(PacienteModel)
-        .filter(PacienteModel.id == paciente_id, PacienteModel.clinica_id == usuario.clinica_id)
+        .filter(
+            PacienteModel.id == paciente_id,
+            PacienteModel.clinica_id == usuario.clinica_id,
+        )
         .first()
     )
     if paciente is None:
@@ -44,25 +48,38 @@ def criar_avaliacao(
     _paciente_da_clinica(db, paciente_id, usuario)
 
     if dados.consulta_id is not None:
-        consulta = db.query(ConsultaModel).filter(
-            ConsultaModel.id == dados.consulta_id,
-            ConsultaModel.paciente_id == paciente_id,
-        ).first()
+        consulta = (
+            db.query(ConsultaModel)
+            .filter(
+                ConsultaModel.id == dados.consulta_id,
+                ConsultaModel.paciente_id == paciente_id,
+            )
+            .first()
+        )
         if consulta is None:
             raise HTTPException(status_code=404, detail="Consulta não encontrada.")
 
     if dados.agendamento_id is not None:
-        agendamento = db.query(AgendamentoModel).filter(
-            AgendamentoModel.id == dados.agendamento_id,
-            AgendamentoModel.paciente_id == paciente_id,
-            AgendamentoModel.clinica_id == usuario.clinica_id,
-        ).first()
+        agendamento = (
+            db.query(AgendamentoModel)
+            .filter(
+                AgendamentoModel.id == dados.agendamento_id,
+                AgendamentoModel.paciente_id == paciente_id,
+                AgendamentoModel.clinica_id == usuario.clinica_id,
+            )
+            .first()
+        )
         if agendamento is None:
             raise HTTPException(status_code=404, detail="Agendamento não encontrado.")
-        if usuario.cargo == "fisioterapeuta" and agendamento.profissional_id != usuario.id:
+        if (
+            usuario.cargo == "fisioterapeuta"
+            and agendamento.profissional_id != usuario.id
+        ):
             raise HTTPException(status_code=404, detail="Agendamento não encontrado.")
         if agendamento.status != "agendado":
-            raise HTTPException(status_code=409, detail="O agendamento já foi concluído ou cancelado.")
+            raise HTTPException(
+                status_code=409, detail="O agendamento já foi concluído ou cancelado."
+            )
 
     registro = AvaliacaoClinicaModel(
         clinica_id=usuario.clinica_id,
@@ -82,7 +99,9 @@ def criar_avaliacao(
         db.refresh(registro)
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status_code=409, detail="Não foi possível registrar a avaliação.")
+        raise HTTPException(
+            status_code=409, detail="Não foi possível registrar a avaliação."
+        )
     return registro
 
 
@@ -114,10 +133,14 @@ def detalhar_avaliacao(
     db: Session = Depends(get_db),
     usuario: UsuarioModel = Depends(exigir_perfil_clinico),
 ):
-    registro = db.query(AvaliacaoClinicaModel).filter(
-        AvaliacaoClinicaModel.id == avaliacao_id,
-        AvaliacaoClinicaModel.clinica_id == usuario.clinica_id,
-    ).first()
+    registro = (
+        db.query(AvaliacaoClinicaModel)
+        .filter(
+            AvaliacaoClinicaModel.id == avaliacao_id,
+            AvaliacaoClinicaModel.clinica_id == usuario.clinica_id,
+        )
+        .first()
+    )
     if registro is None:
         raise HTTPException(status_code=404, detail="Avaliação não encontrada.")
     return registro

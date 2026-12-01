@@ -3,11 +3,13 @@ from datetime import datetime, timedelta, timezone
 import secrets
 from typing import Optional
 
-import bcrypt
-import jwt
+from app.core.database import ENV_PATH
 from dotenv import load_dotenv
 
-load_dotenv()
+import bcrypt
+import jwt
+
+load_dotenv(ENV_PATH)
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 
