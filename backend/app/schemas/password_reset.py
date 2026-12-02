@@ -1,5 +1,8 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from pydantic import field_validator
+from app.core.security import validar_tamanho_senha
+
 
 class SolicitarRecuperacaoSenhaRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -37,3 +40,8 @@ class RedefinirSenhaRequest(BaseModel):
         min_length=8,
         max_length=128,
     )
+
+    @field_validator("nova_senha")
+    @classmethod
+    def validar_nova_senha(cls, valor: str) -> str:
+        return validar_tamanho_senha(valor)

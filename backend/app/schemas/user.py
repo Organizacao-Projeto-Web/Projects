@@ -1,6 +1,9 @@
 from datetime import datetime
 from typing import Literal, Optional
 
+from pydantic import field_validator
+from app.core.security import validar_tamanho_senha
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.schemas.clinic import ClinicaResponse
@@ -41,6 +44,11 @@ class UsuarioCreate(UsuarioBase):
         min_length=8,
         max_length=128,
     )
+
+    @field_validator("senha")
+    @classmethod
+    def validar_senha(cls, valor: str) -> str:
+        return validar_tamanho_senha(valor)
 
 
 class UsuarioUpdate(BaseModel):
@@ -87,6 +95,11 @@ class ResponsavelCadastro(BaseModel):
     )
 
     senha: str = Field(min_length=8, max_length=128)
+
+    @field_validator("senha")
+    @classmethod
+    def validar_senha(cls, valor: str) -> str:
+        return validar_tamanho_senha(valor)
 
     crefito: Optional[str] = Field(
         default=None,

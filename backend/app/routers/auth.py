@@ -7,7 +7,9 @@ from app.core.database import get_db
 from app.core.email import EmailEnvioError, enviar_codigo_recuperacao
 from app.core.security import (
     ALGORITHM,
+    HASH_SENHA_FICTICIA,
     SECRET_KEY,
+    HASH_SENHA_FICTICIA,
     criar_token_acesso,
     gerar_codigo_recuperacao,
     gerar_hash_codigo_recuperacao,
@@ -39,20 +41,25 @@ def login(
 ):
     email = form_data.username.strip().lower()
 
-    # Verifica se o e-mail atingiu o limite de falhas.
-    if not login_strategy.test(LIMITE_LOGIN_CONTA, "login", email):
-        raise HTTPException(
-            status_code=429,
-            detail="Muitas tentativas de login. Tente novamente em alguns minutos.",
-        )
-
     usuario = db.query(UsuarioModel).filter(UsuarioModel.email == email).first()
 
-    if not usuario or not verificar_senha(
-        form_data.password,
-        usuario.senha_hash,
-    ):
-        # Somente tentativas inválidas são contabilizadas.
+    # Executa bcrypt mesmo quando o e-mail não existe.
+    hash_para_verificar = (
+        usuario.senha_hash if usuario is not None else HASH_SENHA_FICTICIA
+    )
+
+    senha_valida = (
+        verificar_senha(form_data.password, hash_para_verificar) and usuario is not None
+    )
+
+    if not senha_valida:
+        # Bloqueia novas tentativas inválidas após cinco falhas.
+        if not login_strategy.test(LIMITE_LOGIN_CONTA, "login", email):
+            raise HTTPException(
+                status_code=429,
+                detail="Muitas tentativas de login. Tente novamente em alguns minutos.",
+            )
+
         login_strategy.hit(LIMITE_LOGIN_CONTA, "login", email)
 
         raise HTTPException(
