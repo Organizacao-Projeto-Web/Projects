@@ -3,11 +3,13 @@ from datetime import datetime, timedelta, timezone
 import secrets
 from typing import Optional
 
-import bcrypt
-import jwt
+from app.core.database import ENV_PATH
 from dotenv import load_dotenv
 
-load_dotenv()
+import bcrypt
+import jwt
+
+load_dotenv(ENV_PATH)
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 
@@ -25,8 +27,20 @@ def gerar_hash_senha(senha: str) -> str:
 
 
 def verificar_senha(senha_plana: str, senha_hash: str) -> bool:
-    """Verifica se a senha fornecida corresponde ao hash guardado."""
-    return bcrypt.checkpw(senha_plana.encode("utf-8"), senha_hash.encode("utf-8"))
+    """Verifica a senha respeitando o limite de 72 bytes do bcrypt."""
+    senha_bytes = senha_plana.encode("utf-8")
+
+    if len(senha_bytes) > 72:
+        return False
+
+    return bcrypt.checkpw(
+        senha_bytes,
+        senha_hash.encode("utf-8"),
+    )
+
+
+# Hash usado apenas para verificar senhas de e-mails inexistentes.
+HASH_SENHA_FICTICIA = gerar_hash_senha("SenhaFicticiaNaoUtilizada123!")
 
 
 verify_password = verificar_senha
@@ -70,3 +84,10 @@ def criar_token_acesso(data: dict, expires_delta: Optional[timedelta] = None) ->
     para_codificar.update({"exp": expira})
     token_jwt = jwt.encode(para_codificar, SECRET_KEY, algorithm=ALGORITHM)
     return token_jwt
+
+
+def validar_tamanho_senha(senha: str) -> str:
+    """Impede senhas acima do limite de 72 bytes do bcrypt."""
+    if len(senha.encode("utf-8")) > 72:
+        raise ValueError("A senha deve ter no máximo 72 bytes.")
+    return senha
