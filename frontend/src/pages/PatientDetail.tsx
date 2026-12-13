@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { NavLink, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Clock3, FileText, Plus, Printer, ShieldCheck } from "lucide-react";
-import type { Consultation, ConsultationInput, ClinicalAssessment, Patient, User } from "../lib/types";
+import type { Consultation, ConsultationInput, ClinicalAssessment, ClinicalDraft, ClinicalModuleSlug, Patient, User } from "../lib/types";
 import { api } from "../lib/api";
 import { Modal } from "../components/Modal";
 import { date, initials, modules } from "../components/Shared";
@@ -32,6 +32,9 @@ export function PatientDetail({
   const patient = patients.find((p) => p.id === Number(id));
   const [history, setHistory] = useState<Consultation[]>([]);
   const [assessments, setAssessments] = useState<ClinicalAssessment[]>([]);
+  const [drafts, setDrafts] = useState<ClinicalDraft[]>([]);
+  const [draftsBusy, setDraftsBusy] = useState(false);
+  const [draftsError, setDraftsError] = useState("");
   const [assessmentsBusy, setAssessmentsBusy] = useState(false);
   const [assessmentsError, setAssessmentsError] = useState("");
   const [historyBusy, setHistoryBusy] = useState(false);
@@ -89,6 +92,25 @@ export function PatientDetail({
       .finally(() => { if (active) setAssessmentsBusy(false); });
     return () => { active = false; };
   }, [patient?.id, demo, canRead]);
+
+  // Rascunhos do profissional logado, carregados separadamente do histórico finalizado.
+  useEffect(() => {
+    let active = true;
+    setDrafts([]);
+    setDraftsError("");
+    if (!patient || !canRead || demo) return;
+    setDraftsBusy(true);
+    const moduleSlugs: ClinicalModuleSlug[] = ["pelvica", "gestacao_posparto", "reabilitacao", "climaterio"];
+    Promise.all(moduleSlugs.map(slug => api.clinicalDrafts(patient.id, slug)))
+      .then(groups => {
+        if (active) setDrafts(groups.flat().sort((a, b) => b.created_at.localeCompare(a.created_at)));
+      })
+      .catch((error: unknown) => {
+        if (active) setDraftsError((error as Error).message);
+      })
+      .finally(() => { if (active) setDraftsBusy(false); });
+    return () => { active = false; };
+  }, [patient?.id, canRead, demo]);
 
   const records = demo
     ? consultations.filter((c) => c.paciente_id === patient?.id)
@@ -245,6 +267,24 @@ export function PatientDetail({
                 </button>
               </div>
             </div>
+            {!demo && (draftsBusy || drafts.length > 0 || draftsError) && (
+              <section className="clinical-drafts-section" aria-label="Anamneses em andamento" style={{ marginBottom: 20 }}>
+                <h3 style={{ marginBottom: 10 }}>Anamneses em andamento</h3>
+                {draftsBusy && <p role="status" className="muted">Carregando rascunhos…</p>}
+                {draftsError && <p role="alert" className="error">Não foi possível carregar os rascunhos: {draftsError}</p>}
+                {!draftsBusy && !draftsError && drafts.map(draft => (
+                  <div key={draft.id} className="clinical-draft-row" style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between", padding: "14px 16px", background: "#f7f9fd", border: "1px solid #e3e9f2", borderRadius: 12, marginBottom: 8 }}>
+                    <div>
+                      <strong>{getModule(draft.modulo)?.name ?? draft.modulo}</strong>
+                      <p className="muted" style={{ fontSize: 12 }}>Rascunho · {date(draft.created_at)}</p>
+                    </div>
+                    <NavLink className="secondary" to={`/pacientes/${patient.id}/modulos/${draft.modulo}?rascunho=${draft.id}`}>
+                      Continuar preenchimento
+                    </NavLink>
+                  </div>
+                ))}
+              </section>
+            )}
             {error && <p role="alert" className="error">Falha nas consultas: {error}</p>}
             {assessmentsError && <p role="alert" className="error">Falha nas avaliações especializadas: {assessmentsError}</p>}
             {historyBusy || assessmentsBusy ? (

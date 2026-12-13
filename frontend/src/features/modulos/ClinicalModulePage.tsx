@@ -33,11 +33,13 @@ export function ClinicalModulePage({ patients, loading, user, demo, onAppointmen
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
+  const [requestedDraftId, setRequestedDraftId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
     setCreating(false);
+    setRequestedDraftId(null);
     setAgendamentoId(null);
     setNotice("");
     setRecords([]);
@@ -68,7 +70,25 @@ export function ClinicalModulePage({ patients, loading, user, demo, onAppointmen
     setParams({}, { replace: true });
   }, [patient?.id, selected?.slug, user.cargo, params, setParams]);
 
-  async function saveAssessment(input: ClinicalAssessmentInput) {
+  // Ao vir do histórico da paciente, abre o rascunho solicitado.
+  useEffect(() => {
+    const raw = params.get("rascunho");
+    if (raw === null || !patient || !selected || user.cargo === "recepcao") return;
+    const value = /^\d+$/.test(raw) ? Number(raw) : NaN;
+    if (!Number.isSafeInteger(value) || value <= 0) {
+      setNotice("Identificador do rascunho inválido.");
+    } else if (selected.slug !== "pelvica" && selected.slug !== "gestacao_posparto" && selected.slug !== "reabilitacao" && selected.slug !== "climaterio") {
+      setNotice("A retomada em etapas deste módulo ainda não está integrada.");
+    } else {
+      setRequestedDraftId(value);
+      setAgendamentoId(null);
+      setCreating(true);
+      setSelectedId(null);
+    }
+    setParams({}, { replace: true });
+  }, [patient?.id, selected?.slug, user.cargo, params, setParams]);
+
+  async function saveAssessment(input: ClinicalAssessmentInput, draftId?: number | null) {
     if (!patient || !selected || selected.slug !== input.modulo || user.cargo === "recepcao") return;
     if (!demo && !window.confirm(
       `CONFIRME O PRONTUÁRIO\n\nPaciente: ${patient.nome} (ID ${patient.id})\n` +
@@ -114,7 +134,7 @@ export function ClinicalModulePage({ patients, loading, user, demo, onAppointmen
         };
         saveDemoClinicalAssessment(created);
       } else {
-        created = await api.createClinicalAssessment(patient.id, payload);
+        created = draftId == null ? await api.createClinicalAssessment(patient.id, payload) : await api.finalizeClinicalDraft(patient.id, draftId, payload);
       }
       setRecords(previous => [created, ...previous]);
       setSelectedId(created.id);
@@ -153,15 +173,15 @@ export function ClinicalModulePage({ patients, loading, user, demo, onAppointmen
       ) : (
         <section className="panel history-panel clinical-module-history">
           <div className="section-heading"><div><h2>Avaliações registradas</h2><p>Histórico clínico específico desta área de cuidado.</p></div>
-            {(selected.slug === "pelvica" || selected.slug === "gestacao_posparto" || selected.slug === "reabilitacao" || selected.slug === "climaterio") && <button type="button" className="primary" onClick={() => { if (creating) setAgendamentoId(null); setCreating(v => !v); }}>{creating ? "Fechar formulário" : "Nova avaliação"}</button>}
+            {(selected.slug === "pelvica" || selected.slug === "gestacao_posparto" || selected.slug === "reabilitacao" || selected.slug === "climaterio") && <button type="button" className="primary" onClick={() => { if (creating) setAgendamentoId(null); setRequestedDraftId(null); setCreating(v => !v); }}>{creating ? "Fechar formulário" : "Nova avaliação"}</button>}
           </div>
           {creating && <p className="feature-notice" role="status"><strong>Confira a paciente:</strong> {patient.nome} (ID {patient.id}). O registro será salvo neste prontuário.</p>}
           {agendamentoId !== null && creating && <p className="feature-notice" role="status">Avaliação vinculada ao agendamento #{agendamentoId}. Após salvar, tentaremos concluí-lo automaticamente.</p>}
           {notice && <p role="status">{notice}</p>}
-          {creating && selected.slug === "pelvica" && <PelvicAssessmentForm onSave={saveAssessment} saving={saving} />}
-          {creating && selected.slug === "gestacao_posparto" && <GestationPostpartumForm onSave={saveAssessment} saving={saving} />}
-          {creating && selected.slug === "reabilitacao" && <RehabilitationForm onSave={saveAssessment} saving={saving} />}
-          {creating && selected.slug === "climaterio" && <ClimactericForm onSave={saveAssessment} saving={saving} />}
+          {creating && selected.slug === "pelvica" && <PelvicAssessmentForm onSave={saveAssessment} saving={saving} patientId={patient.id} demo={demo} initialDraftId={requestedDraftId} />}
+          {creating && selected.slug === "gestacao_posparto" && <GestationPostpartumForm onSave={saveAssessment} saving={saving} patientId={patient.id} demo={demo} initialDraftId={requestedDraftId} />}
+          {creating && selected.slug === "reabilitacao" && <RehabilitationForm onSave={saveAssessment} saving={saving} patientId={patient.id} demo={demo} initialDraftId={requestedDraftId} />}
+          {creating && selected.slug === "climaterio" && <ClimactericForm onSave={saveAssessment} saving={saving} patientId={patient.id} demo={demo} initialDraftId={requestedDraftId} />}
           {error && <p role="alert" className="error">{error}</p>}
           {busy ? <p role="status">Carregando avaliações…</p> : !records.length && !error ? (
             <div className="empty"><ClipboardList size={30} /><h3>Nenhuma avaliação registrada</h3><p>{selected.slug === "pelvica" || selected.slug === "gestacao_posparto" || selected.slug === "reabilitacao" || selected.slug === "climaterio" ? "Você pode registrar uma nova avaliação acima." : "O formulário especializado deste módulo está em validação clínica."} Nenhum registro foi criado automaticamente.</p>{demo && <p>Demonstração com dados fictícios; nenhuma chamada à API foi feita.</p>}</div>

@@ -77,6 +77,20 @@ export interface ClinicalAssessmentData {
   observacoes: string | null;
   plano: string | null;
 }
+export interface ClinicalDraftInput {
+  modulo: ClinicalModuleSlug;
+  tipo: AssessmentKind;
+  schema_versao: 2;
+  dados: Record<string, string | string[]>;
+}
+export interface ClinicalDraft extends ClinicalDraftInput {
+  id: number;
+  clinica_id: number;
+  paciente_id: number;
+  profissional_id: number;
+  status: "rascunho";
+  created_at: string;
+}
 export interface ClinicalAssessment {
   id: number;
   clinica_id: number;

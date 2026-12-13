@@ -184,28 +184,6 @@ export function Dashboard({
             </div>
           )}
         </section>
-        <section className="panel next-panel">
-          <span className="metric-icon blue">
-            <ArrowDownLeft size={22} />
-          </span>
-          <span className="eyebrow">PRÓXIMO PASSO</span>
-          <h2>
-            Um atendimento começa
-            <br />
-            com uma boa escuta.
-          </h2>
-          <p>
-            Abra o perfil da paciente para consultar o histórico
-            {user.cargo !== "recepcao" ? " ou iniciar um novo atendimento" : ""}
-            .
-          </p>
-          <button className="secondary" onClick={() => navigate("/pacientes")}>
-            Encontrar paciente <ArrowRight size={16} />
-          </button>
-          <div className="quiet-note">
-            <ShieldCheck size={15} /> Acesso conforme o perfil profissional
-          </div>
-        </section>
       </div>
       <div className="dashboard-grid dashboard-live-grid">
         <section className="panel">
@@ -236,54 +214,6 @@ export function Dashboard({
                   <span className={`status-pill ${a.status}`}>
                     {a.status === "realizado" ? "Realizado" : "Agendado"}
                   </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-        <section className="panel">
-          <div className="section-heading">
-            <div>
-              <h2>Acompanhamento clínico</h2>
-              <p>Evolução registrada nos atendimentos.</p>
-            </div>
-          </div>
-          {followUpStatus === "loading" ? (
-            <p className="empty" role="status">Carregando acompanhamento…</p>
-          ) : followUpStatus === "restricted" ? (
-            <p className="empty">Acompanhamento clínico restrito para este perfil.</p>
-          ) : followUpStatus === "missing" ? (
-            <p className="empty">A rota de acompanhamento clínico não está disponível neste backend.</p>
-          ) : followUpStatus === "error" ? (
-            <p className="empty" role="alert">Não foi possível carregar o acompanhamento clínico.</p>
-          ) : followUpStatus === "demo" ? (
-            <p className="empty">Acompanhamento clínico indisponível na demonstração.</p>
-          ) : followUp.length === 0 ? (
-            <p className="empty">Nenhum acompanhamento clínico disponível.</p>
-          ) : (
-            <div className="dashboard-followup-list">
-              {followUp.map((item, index) => (
-                <div className="dashboard-followup-row" key={item.paciente_id ?? index}>
-                  <div className="dashboard-followup-head">
-                    <strong>{item.paciente_nome}</strong>
-                    <span className="status-pill">
-                      {item.percepcao_paciente === "melhorou" ? "Melhorou"
-                        : item.percepcao_paciente === "piorou" ? "Piorou"
-                          : item.percepcao_paciente === "igual" ? "Igual" : "Sem percepção"}
-                    </span>
-                  </div>
-                  <p>
-                    {item.dor_atual != null
-                      ? item.dor_anterior != null
-                        ? `Dor ${item.dor_anterior} → ${item.dor_atual}`
-                        : `Dor atual: ${item.dor_atual}/10`
-                      : "Dor não informada"}
-                    {item.sessoes_sem_melhora >= 2 && (
-                      <span className="dashboard-followup-alert">
-                        {` · ${item.sessoes_sem_melhora} sessões sem melhora`}
-                      </span>
-                    )}
-                  </p>
                 </div>
               ))}
             </div>

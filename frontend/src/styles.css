@@ -2570,3 +2570,19 @@ select,
   .agenda-panel .reab-appointment-footer { padding: 12px 14px; }
   .agenda-panel .reab-agenda-danger { margin-left: 0; }
 }
+
+/* Dashboard: cartões em largura total */
+.dashboard-grid,
+.dashboard-grid.dashboard-live-grid {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: none;
+}
+
+.dashboard-grid > .panel {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+

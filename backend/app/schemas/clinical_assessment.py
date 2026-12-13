@@ -349,3 +349,38 @@ class AvaliacaoResponse(BaseModel):
             raise ValueError("Versão de avaliação clínica não suportada.")
         self.dados = schema.model_validate(self.dados).model_dump(mode="json", by_alias=True)
         return self
+
+
+# Rascunhos aceitam dados parciais. A validação clínica completa permanece
+# exclusiva da finalização; estes dados nunca são tratados como prontuário pronto.
+class RascunhoAvaliacaoEntrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    modulo: ModuloClinico
+    tipo: TipoAvaliacao = "avaliacao_inicial"
+    schema_versao: Literal[2] = 2
+    dados: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def limitar_tamanho(self):
+        import json
+        try:
+            tamanho = len(json.dumps(self.dados, ensure_ascii=False).encode("utf-8"))
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Dados do rascunho inválidos.") from exc
+        if tamanho > 32_768:
+            raise ValueError("Rascunho excede 32 KB.")
+        return self
+
+
+class RascunhoAvaliacaoResposta(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    clinica_id: int
+    paciente_id: int
+    profissional_id: int
+    modulo: ModuloClinico
+    tipo: TipoAvaliacao
+    schema_versao: Literal[2]
+    dados: dict[str, Any]
+    status: Literal["rascunho"]
+    created_at: datetime

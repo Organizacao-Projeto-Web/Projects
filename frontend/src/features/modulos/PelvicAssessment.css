@@ -8,3 +8,14 @@
 .pelvic-record-details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
 .pelvic-record-details p { overflow-wrap: anywhere; margin: 5px 0; }
 @media (max-width: 480px) { .pelvic-form { padding: 12px; } .pelvic-checkboxes { grid-template-columns: 1fr; } }
+
+/* REAB — anamnese pélvica em cinco etapas */
+.pelvic-wizard .reab-wizard-step[hidden] { display: none !important; }
+.pelvic-wizard .reab-wizard-step { display: flex; flex-direction: column; gap: 16px; }
+.pelvic-wizard .reab-wizard-heading { display:flex; justify-content:space-between; gap:12px; align-items:center; font-size:13px; }
+.pelvic-wizard .reab-wizard-heading span { color:#718097; }
+.pelvic-wizard .reab-wizard-progress { display:grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:5px; }
+.pelvic-wizard .reab-wizard-progress span { height:6px; border-radius:999px; background:#e5eaf3; }
+.pelvic-wizard .reab-wizard-progress span.active { background:#325bc7; }
+.pelvic-wizard .reab-wizard-save { color:#536b8e; font-size:12px; }
+.pelvic-wizard .reab-wizard-actions { display:flex; justify-content:space-between; gap:12px; padding-top:14px; border-top:1px solid #e9ecf1; }

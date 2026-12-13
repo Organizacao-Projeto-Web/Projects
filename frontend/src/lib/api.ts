@@ -1,6 +1,6 @@
 import type {
   Consultation,
-  ClinicalAssessment, ClinicalAssessmentInput, ClinicalModuleSlug, ModuleAssessmentCount,
+  ClinicalAssessment, ClinicalAssessmentInput, ClinicalModuleSlug, ModuleAssessmentCount, ClinicalDraft, ClinicalDraftInput,
   ConsultationInput,
   Patient,
   PatientInput,
@@ -69,6 +69,14 @@ export const api = {
   clinicalAssessment: (id: number) => request<ClinicalAssessment>(`/avaliacoes/${id}`),
   createClinicalAssessment: (patientId: number, data: ClinicalAssessmentInput) =>
     request<ClinicalAssessment>(`/pacientes/${patientId}/avaliacoes`, { method: "POST", body: JSON.stringify(data) }),
+  clinicalDrafts: (patientId: number, modulo: ClinicalModuleSlug) =>
+    request<ClinicalDraft[]>(`/pacientes/${patientId}/avaliacoes/rascunhos?modulo=${encodeURIComponent(modulo)}`),
+  createClinicalDraft: (patientId: number, data: ClinicalDraftInput) =>
+    request<ClinicalDraft>(`/pacientes/${patientId}/avaliacoes/rascunhos`, {method: "POST", body: JSON.stringify(data)}),
+  updateClinicalDraft: (patientId: number, id: number, data: ClinicalDraftInput) =>
+    request<ClinicalDraft>(`/pacientes/${patientId}/avaliacoes/rascunhos/${id}`, {method: "PUT", body: JSON.stringify(data)}),
+  finalizeClinicalDraft: (patientId: number, id: number, data: ClinicalAssessmentInput) =>
+    request<ClinicalAssessment>(`/pacientes/${patientId}/avaliacoes/rascunhos/${id}/finalizar`, {method: "POST", body: JSON.stringify(data)}),
   professionals: () => request<User[]>("/usuarios/profissionais"),
   team: () => request<User[]>("/usuarios/equipe"),
   updateUser: (id: number, data: { nome?: string; email?: string; whatsapp?: string | null; crefito?: string | null; cargo?: "fisioterapeuta" | "recepcao"; ativo?: boolean }) => request<User>(`/usuarios/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
