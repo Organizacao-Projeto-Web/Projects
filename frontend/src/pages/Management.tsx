@@ -180,26 +180,55 @@ export function Agenda({ user, demo, patients, appointments, onAppointments }: {
     {missing && <Notice>A agenda ainda não está habilitada neste backend. A equipe precisa integrar as rotas de agendamentos. Você pode conhecer o fluxo no modo demonstração.</Notice>}
     <Failure message={error} retry={() => void load()} />
     {!busy && !missing && !error && !patients.length && <Notice>Cadastre uma paciente antes de agendar. <NavLink to="/pacientes">Abrir pacientes</NavLink></Notice>}
-    <section className="panel"><div className="table-toolbar"><label>Data <input type="date" value={day} onChange={e => setDay(e.target.value)} /></label><button className="secondary" onClick={() => setDay(localDay())}>Hoje</button><button className="text-button" onClick={() => setDay("")}>Todas as datas</button><select aria-label="Filtrar situação" value={status} onChange={e => setStatus(e.target.value)}><option value="all">Todas as situações</option>{Object.entries(statusLabel).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
-      {busy ? <p className="empty" role="status">Carregando agenda…</p> : missing ? <div className="empty"><CalendarDays /><h3>Agenda aguardando integração</h3><p>Os horários do banco serão exibidos quando a função estiver disponível.</p></div> : error ? <p className="empty">Não foi possível atualizar a agenda.</p> : !visible.length ? <div className="empty"><CalendarDays /><h3>Nenhum agendamento neste filtro</h3><p>Escolha outra data ou crie um novo horário.</p></div> : <div className="appointment-list">{visible.map(a => <article className="appointment-card" key={a.id}><div className="appointment-time"><strong>{new Date(a.data_hora).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</strong><small>{new Date(a.data_hora).toLocaleDateString("pt-BR")} · {a.duracao_minutos} min</small></div><div className="appointment-person"><h3>{patients.find(p => p.id === a.paciente_id)?.nome || `Paciente #${a.paciente_id}`}</h3><p>{team.find(p => p.id === a.profissional_id)?.nome || `Profissional #${a.profissional_id}`}</p>{a.observacoes && <p>{a.observacoes}</p>}</div><div className="appointment-actions"><span className={`status-pill ${a.status}`}>{statusLabel[a.status]}</span>{a.status === "agendado" && <>{user.cargo !== "recepcao" && <>
-        <NavLink className="text-button" to={`/pacientes/${a.paciente_id}?novo=1&agendamento=${a.id}`}>Atendimento geral</NavLink>
-        <label className="agenda-module-select">Área especializada
-          <select aria-label={`Área clínica do agendamento ${a.id}`} value={modulosEscolhidos[a.id] || ""}
-            onChange={event => setModulosEscolhidos(prev => ({ ...prev, [a.id]: event.target.value as ClinicalModuleSlug | "" }))}>
-            <option value="">Escolher área</option>
-            {modules.map(m => <option key={m.slug} value={m.slug}>{m.name}</option>)}
-          </select>
-        </label>
-        {modulosEscolhidos[a.id] && <NavLink className="text-button" to={`/pacientes/${a.paciente_id}/modulos/${modulosEscolhidos[a.id]}?novo=1&agendamento=${a.id}`}>Iniciar avaliação</NavLink>}
-      </>}{user.cargo !== "recepcao" && (
-        <button
-          className="text-button"
-          disabled={saving}
-          onClick={() => void change(a, "realizado")}
-        >
-          Marcar realizado
-        </button>
-      )}<button className="text-button danger-text" disabled={saving} onClick={() => void change(a, "cancelado")}>Cancelar</button></>}</div></article>)}</div>}</section>
+    <section className="panel agenda-panel"><div className="table-toolbar"><label>Data <input type="date" value={day} onChange={e => setDay(e.target.value)} /></label><button className="secondary" onClick={() => setDay(localDay())}>Hoje</button><button className="text-button" onClick={() => setDay("")}>Todas as datas</button><select aria-label="Filtrar situação" value={status} onChange={e => setStatus(e.target.value)}><option value="all">Todas as situações</option>{Object.entries(statusLabel).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
+      {busy ? <p className="empty" role="status">Carregando agenda…</p> : missing ? <div className="empty"><CalendarDays /><h3>Agenda aguardando integração</h3><p>Os horários do banco serão exibidos quando a função estiver disponível.</p></div> : error ? <p className="empty">Não foi possível atualizar a agenda.</p> : !visible.length ? <div className="empty"><CalendarDays /><h3>Nenhum agendamento neste filtro</h3><p>Escolha outra data ou crie um novo horário.</p></div> : <div className="appointment-list reab-appointments">
+        {visible.map(a => (
+          <article className="reab-appointment" key={a.id}>
+            <div className="reab-appointment-main">
+              <div className="reab-appointment-hour">
+                <strong>{new Date(a.data_hora).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</strong>
+                <span>{new Date(a.data_hora).toLocaleDateString("pt-BR")}</span>
+              </div>
+              <div className="reab-appointment-info">
+                <h3>{patients.find(p => p.id === a.paciente_id)?.nome || `Paciente #${a.paciente_id}`}</h3>
+                <p>{team.find(p => p.id === a.profissional_id)?.nome || `Profissional #${a.profissional_id}`} · {a.duracao_minutos} min</p>
+                {a.observacoes && <p className="reab-appointment-notes">{a.observacoes}</p>}
+              </div>
+              <span className={`status-pill ${a.status}`}>{statusLabel[a.status]}</span>
+            </div>
+            {a.status === "agendado" && (
+              <div className="reab-appointment-footer">
+                {user.cargo !== "recepcao" && (
+                  <>
+                    <NavLink className="reab-agenda-btn reab-agenda-primary" to={`/pacientes/${a.paciente_id}?novo=1&agendamento=${a.id}`}>
+                      Atendimento geral
+                    </NavLink>
+                    <label className="reab-agenda-specialty">
+                      <span>Área especializada</span>
+                      <select aria-label={`Área clínica do agendamento ${a.id}`} value={modulosEscolhidos[a.id] || ""}
+                        onChange={event => setModulosEscolhidos(prev => ({ ...prev, [a.id]: event.target.value as ClinicalModuleSlug | "" }))}>
+                        <option value="">Escolher área</option>
+                        {modules.map(m => <option key={m.slug} value={m.slug}>{m.name}</option>)}
+                      </select>
+                    </label>
+                    {modulosEscolhidos[a.id] && (
+                      <NavLink className="reab-agenda-btn reab-agenda-primary" to={`/pacientes/${a.paciente_id}/modulos/${modulosEscolhidos[a.id]}?novo=1&agendamento=${a.id}`}>
+                        Iniciar avaliação
+                      </NavLink>
+                    )}
+                    <button type="button" className="reab-agenda-btn" disabled={saving} onClick={() => void change(a, "realizado")}>
+                      Marcar realizado
+                    </button>
+                  </>
+                )}
+                <button type="button" className="reab-agenda-btn reab-agenda-danger" disabled={saving} onClick={() => void change(a, "cancelado")}>
+                  Cancelar
+                </button>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>}</section>
     {open && <Modal title="Novo agendamento" onClose={() => setOpen(false)} busy={saving}><form className="form-stack" onSubmit={save}><label>Paciente<select name="paciente" required defaultValue="" onChange={event => setSelectedPatientId(Number(event.target.value) || null)}><option value="" disabled>Selecione a paciente</option>{patients.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>{selectedPatientId !== null && <p className="feature-notice" role="status"><strong>Paciente selecionada:</strong> {patients.find(p => p.id === selectedPatientId)?.nome ?? "Não encontrada"} (ID {selectedPatientId}). Confira antes de salvar.</p>}<label>Profissional<select name="profissional" required>{team.filter(u => user.cargo !== "fisioterapeuta" || u.id === user.id).map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label><label>Data e horário local<input type="datetime-local" name="horario" required defaultValue={`${day || localDay()}T09:00`} /></label><label>Duração (minutos)<input name="duracao" type="number" required min={15} max={240} defaultValue={60} /></label><label>Observações<textarea name="observacoes" rows={3} maxLength={1000} /></label><Failure message={saveError} /><div className="modal-actions"><button type="button" className="secondary" disabled={saving} onClick={() => setOpen(false)}>Cancelar</button><button className="primary" disabled={saving}>{saving ? "Salvando…" : "Salvar agendamento"}</button></div></form></Modal>}
   </>;
 }

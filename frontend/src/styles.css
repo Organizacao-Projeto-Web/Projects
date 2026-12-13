@@ -2316,4 +2316,257 @@ select,
     padding: 0;
     width: 100% !important;
   }
+}/* REAB - Agenda compacta */
+.agenda-panel {
+  padding: 18px 20px;
+}
+
+.agenda-panel .table-toolbar {
+  justify-content: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.agenda-panel .table-toolbar > select {
+  margin-left: auto;
+}
+
+.agenda-panel .appointment-list {
+  padding: 0;
+}
+
+.agenda-panel .appointment-card {
+  display: grid;
+  grid-template-columns: 110px minmax(160px, 1fr) minmax(260px, 430px);
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.agenda-panel .appointment-time {
+  min-width: 0;
+  gap: 4px;
+}
+
+.agenda-panel .appointment-time strong {
+  font-size: 19px;
+}
+
+.agenda-panel .appointment-time small,
+.agenda-panel .appointment-person p {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.agenda-panel .appointment-person h3 {
+  margin-bottom: 4px;
+}
+
+.agenda-panel .appointment-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.agenda-panel .agenda-module-select {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.agenda-panel .agenda-module-select select {
+  max-width: 150px;
+}
+
+.agenda-panel .empty {
+  padding: 28px 15px;
+}
+
+@media (max-width: 1100px) {
+  .agenda-panel .appointment-card {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+
+  .agenda-panel .appointment-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .agenda-panel {
+    padding: 14px;
+  }
+
+  .agenda-panel .appointment-card {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .agenda-panel .appointment-actions {
+    grid-column: auto;
+  }
+
+  .agenda-panel .table-toolbar > select {
+    margin-left: 0;
+  }
+}
+
+
+/* REAB - Ajuste da barra de filtros e agenda vazia */
+
+.agenda-panel .table-toolbar {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.agenda-panel .table-toolbar > select {
+  margin-left: 0;
+}
+
+.agenda-panel .table-toolbar > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agenda-panel .table-toolbar input[type="date"] {
+  width: 150px;
+}
+
+.agenda-panel .empty {
+  padding: 22px 12px;
+}
+
+.agenda-panel .empty svg {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 6px;
+}
+
+.agenda-panel .empty h3 {
+  margin-bottom: 3px;
+}
+
+
+/* REAB - Melhor distribuição dos agendamentos */
+
+@media (min-width: 1101px) {
+  .agenda-panel .appointment-card {
+    grid-template-columns: 95px 190px minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+    padding: 14px 0;
+  }
+
+  .agenda-panel .appointment-actions {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px 14px;
+  }
+
+  .agenda-panel .appointment-actions .status-pill {
+    padding: 5px 9px;
+  }
+
+  .agenda-panel .agenda-module-select {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .agenda-panel .agenda-module-select select {
+    max-width: 145px;
+    padding: 8px;
+  }
+}
+
+/* REAB — agenda organizada v2: estilos exclusivos dos novos cartões */
+.agenda-panel .reab-appointments { padding: 0; }
+.agenda-panel .reab-appointment {
+  border: 1px solid #e5eaf2;
+  border-radius: 12px;
+  background: #fff;
+  margin: 0 0 12px;
+  overflow: hidden;
+}
+.agenda-panel .reab-appointment-main {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 18px;
+}
+.agenda-panel .reab-appointment-hour {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 18px;
+  border-right: 1px solid #e9edf4;
+}
+.agenda-panel .reab-appointment-hour strong { font-size: 20px; color: #273b60; line-height: 1.1; }
+.agenda-panel .reab-appointment-hour span { font-size: 11px; color: #8190a5; }
+.agenda-panel .reab-appointment-info { min-width: 0; }
+.agenda-panel .reab-appointment-info h3 { font-size: 14px; line-height: 1.35; margin-bottom: 4px; color: #26364b; }
+.agenda-panel .reab-appointment-info p { font-size: 12px; line-height: 1.4; color: #748398; }
+.agenda-panel .reab-appointment-info .reab-appointment-notes { margin-top: 7px; overflow-wrap: anywhere; }
+.agenda-panel .reab-appointment-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  border-top: 1px solid #edf0f5;
+  background: #fafbfe;
+  padding: 11px 18px;
+}
+.agenda-panel .reab-agenda-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: #46618a;
+  background: white;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.agenda-panel .reab-agenda-btn:hover { background: #eef3fc; text-decoration: none; }
+.agenda-panel .reab-agenda-primary { background: #eaf0fc; border-color: #dae4fa; color: #315bc5; }
+.agenda-panel .reab-agenda-danger { color: #a54750; border-color: #f0dcdf; margin-left: auto; }
+.agenda-panel .reab-agenda-specialty {
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: #697990;
+  font-size: 11px;
+}
+.agenda-panel .reab-agenda-specialty select {
+  min-height: 34px;
+  width: auto;
+  max-width: 195px;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .agenda-panel .reab-appointment-main { grid-template-columns: 75px minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .agenda-panel .reab-appointment-hour { padding-right: 10px; }
+  .agenda-panel .reab-appointment-main > .status-pill { grid-column: 2; justify-self: start; }
+  .agenda-panel .reab-appointment-footer { padding: 12px 14px; }
+  .agenda-panel .reab-agenda-danger { margin-left: 0; }
 }

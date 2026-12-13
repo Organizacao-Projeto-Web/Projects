@@ -103,56 +103,11 @@ export function Dashboard({
           <h1>
             Olá, {user.nome.split(" ")[0]} <span className="hello-dot">✦</span>
           </h1>
-          <p className="muted">
-            Um novo dia para acompanhar histórias e cuidar de pessoas.
-          </p>
         </div>
         <button className="primary" onClick={onNew}>
           <Plus size={18} /> Nova paciente
         </button>
       </div>
-      <section className="welcome-card">
-        <div>
-          <span className="pill">CUIDADO INTEGRADO</span>
-          <h2>
-            Cada paciente, uma história.
-            <br />
-            <span>Cada fase, um novo cuidado.</span>
-          </h2>
-          <p>
-            Encontre suas pacientes e acompanhe os atendimentos
-            <br className="desktop-break" /> em um só lugar.
-          </p>
-          <button
-            className="welcome-link"
-            onClick={() => navigate("/pacientes")}
-          >
-            Acessar pacientes <ArrowRight size={17} />
-          </button>
-        </div>
-        <div className="care-art" aria-hidden="true">
-          <div className="art-circle" />
-          <svg viewBox="0 0 240 190" fill="none">
-            <path
-              d="M62 173c-13-23-15-47-8-67 8-26 23-38 27-58 3-14-8-20-15-13-9 9-7 25-1 36 10 19 32 24 48 35 14 10 21 27 17 48M176 173c13-23 15-47 8-67-8-26-23-38-27-58-3-14 8-20 15-13 9 9 7 25 1 36-10 19-32 24-48 35-14 10-21 27-17 48"
-              stroke="#7592df"
-              strokeWidth="2"
-            />
-            <path
-              d="M120 77c-26-19-38-4-34 9 3 11 22 24 34 33 12-9 31-22 34-33 4-13-8-28-34-9Z"
-              fill="#fff"
-              stroke="#7592df"
-              strokeWidth="2"
-            />
-            <path
-              d="M35 128h21l9-15 14 28 12-15h17M166 127h19l9-14 11 25 10-11h18"
-              stroke="#a5b7e7"
-              strokeWidth="2"
-            />
-          </svg>
-          <span className="art-spark">✧</span>
-        </div>
-      </section>
       <section className="metrics dashboard-metrics" aria-label="Resumo da clínica">
         <div className="metric">
           <span className="metric-icon blue"><Users size={21} /></span>

@@ -170,17 +170,6 @@ function AppContent() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="care-note">
-            <span className="mini-mark">
-              <Heart size={19} />
-            </span>
-            <strong>Cuidar começa com você.</strong>
-            <p>
-              Organize sua rotina.
-              <br />
-              Abra espaço para o cuidado.
-            </p>
-          </div>
           <button className="logout" onClick={() => logout()}>
             <LogOut size={18} /> Sair da conta
           </button>

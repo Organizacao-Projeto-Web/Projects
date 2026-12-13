@@ -65,8 +65,7 @@ export function Login({
       <main className="login-main">
         <div className="login-card">
           <span className="eyebrow">SEU ESPAÇO DE CUIDADO</span>
-          <h2>Bem-vindo de volta</h2>
-          <p className="muted">Entre com sua conta para continuar.</p>
+          <h2>Bem-vindo</h2>
           <form onSubmit={submit} className="form-stack">
             <label>
               E-mail
@@ -120,10 +119,6 @@ export function Login({
             >
               Explorar demonstração <ArrowRight size={17} />
             </button>
-            <p>
-              Sem banco de dados. Informações fictícias, mantidas apenas
-              enquanto esta página estiver aberta.
-            </p>
           </div>
           <div className="login-foot account-links"><button className="text-button" disabled={busy} onClick={() => setAccount("reset")}>Esqueci minha senha</button><button className="text-button" disabled={busy} onClick={() => setAccount("register")}>Cadastrar minha clínica</button></div>
           {account && <AccountForm kind={account} onClose={() => setAccount(null)} />}
